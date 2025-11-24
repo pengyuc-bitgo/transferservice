@@ -5,7 +5,6 @@ import dev.challenge.exp.transferservice.domain.enums.TransferState;
 import jakarta.persistence.criteria.Predicate;
 import org.springframework.data.jpa.domain.Specification;
 
-import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -34,8 +33,8 @@ public class TransferSpecification {
         String destinationAccountId,
         String accountId,
         TransferState state,
-        BigDecimal minValue,
-        BigDecimal maxValue,
+        Double minValue,
+        Double maxValue,
         LocalDateTime startDate,
         LocalDateTime endDate
     ) {

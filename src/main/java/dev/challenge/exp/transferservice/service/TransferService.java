@@ -12,7 +12,6 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.Optional;
 
@@ -94,8 +93,8 @@ public class TransferService {
         String destinationAccountId,
         String accountId,
         TransferState state,
-        BigDecimal minValue,
-        BigDecimal maxValue,
+        Double minValue,
+        Double maxValue,
         LocalDateTime startDate,
         LocalDateTime endDate,
         Pageable pageable

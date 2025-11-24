@@ -141,8 +141,24 @@ Returns:
 
 ### Prerequisites
 - Java 17 or higher
-- Maven 3.6+
+- Maven 3.9+
 - Kafka (for production use)
+
+### Using asdf (Recommended)
+This project includes a `.tool-versions` file for managing tool versions with [asdf](https://asdf-vm.com/).
+
+```bash
+# Install asdf plugins (one-time setup)
+asdf plugin add java
+asdf plugin add maven
+
+# Install versions specified in .tool-versions
+asdf install
+
+# Verify installations
+java -version
+mvn -version
+```
 
 ### Development Mode
 ```bash

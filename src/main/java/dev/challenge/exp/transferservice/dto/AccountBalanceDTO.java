@@ -5,8 +5,6 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.math.BigDecimal;
-
 /**
  * Data Transfer Object for account balance information.
  */
@@ -17,7 +15,7 @@ import java.math.BigDecimal;
 public class AccountBalanceDTO {
 
     private String accountId;
-    private BigDecimal totalIncoming;
-    private BigDecimal totalOutgoing;
-    private BigDecimal netBalance;
+    private double totalIncoming;
+    private double totalOutgoing;
+    private double netBalance;
 }

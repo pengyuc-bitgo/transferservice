@@ -14,7 +14,6 @@ import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
@@ -53,8 +52,8 @@ public class TransferController {
         @RequestParam(required = false) String destinationAccountId,
         @RequestParam(required = false) String accountId,
         @RequestParam(required = false) TransferState state,
-        @RequestParam(required = false) BigDecimal minValue,
-        @RequestParam(required = false) BigDecimal maxValue,
+        @RequestParam(required = false) Double minValue,
+        @RequestParam(required = false) Double maxValue,
         @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime startDate,
         @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE_TIME) LocalDateTime endDate,
         @RequestParam(defaultValue = "0") int page,

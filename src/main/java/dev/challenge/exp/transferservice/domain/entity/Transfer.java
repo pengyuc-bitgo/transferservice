@@ -7,7 +7,6 @@ import jakarta.validation.constraints.NotNull;
 import lombok.*;
 
 import java.io.Serializable;
-import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
@@ -15,13 +14,7 @@ import java.time.LocalDateTime;
  * Contains source and destination account information, transfer values, and state tracking.
  */
 @Entity
-@Table(name = "transfers", indexes = {
-    @Index(name = "idx_source_account", columnList = "sourceAccountId"),
-    @Index(name = "idx_destination_account", columnList = "destinationAccountId"),
-    @Index(name = "idx_created_at", columnList = "createdAt"),
-    @Index(name = "idx_state", columnList = "state"),
-    @Index(name = "idx_value", columnList = "value")
-})
+@Table(name = "transfers")
 @Getter
 @Setter
 @NoArgsConstructor
@@ -50,16 +43,14 @@ public class Transfer implements Serializable {
     /**
      * Transfer amount (excluding fees)
      */
-    @NotNull(message = "Transfer value cannot be null")
-    @Column(nullable = false, precision = 19, scale = 4)
-    private BigDecimal value;
+    @Column(nullable = false)
+    private double value;
 
     /**
      * Transfer fee amount
      */
-    @NotNull(message = "Transfer fee cannot be null")
-    @Column(nullable = false, precision = 19, scale = 4)
-    private BigDecimal fee;
+    @Column(nullable = false)
+    private double fee;
 
     /**
      * Current state of the transfer
@@ -121,7 +112,7 @@ public class Transfer implements Serializable {
      *
      * @return total transfer amount (value + fee)
      */
-    public BigDecimal getTotalAmount() {
-        return this.value.add(this.fee);
+    public double getTotalAmount() {
+        return this.value + this.fee;
     }
 }

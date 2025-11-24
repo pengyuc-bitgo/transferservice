@@ -1,0 +1,10 @@
+# asdf tool versions for Transfer Service
+# Install asdf plugins:
+#   asdf plugin add java
+#   asdf plugin add maven
+
+# Java 17 (as specified in pom.xml)
+java temurin-17.0.13+11
+
+# Maven 3.9+ (for Spring Boot 4.0.0)
+maven 3.9.9

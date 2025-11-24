@@ -10,7 +10,6 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
-import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -21,32 +20,6 @@ import java.util.List;
  */
 @Repository
 public interface TransferRepository extends JpaRepository<Transfer, Long>, JpaSpecificationExecutor<Transfer> {
-
-    /**
-     * Find all transfers for a source account
-     */
-    Page<Transfer> findBySourceAccountId(String sourceAccountId, Pageable pageable);
-
-    /**
-     * Find all transfers for a destination account
-     */
-    Page<Transfer> findByDestinationAccountId(String destinationAccountId, Pageable pageable);
-
-    /**
-     * Find transfers where the account is either source or destination
-     */
-    @Query("SELECT t FROM Transfer t WHERE t.sourceAccountId = :accountId OR t.destinationAccountId = :accountId")
-    Page<Transfer> findByAccountId(@Param("accountId") String accountId, Pageable pageable);
-
-    /**
-     * Find transfers by source account and state
-     */
-    Page<Transfer> findBySourceAccountIdAndState(String sourceAccountId, TransferState state, Pageable pageable);
-
-    /**
-     * Find transfers by destination account and state
-     */
-    Page<Transfer> findByDestinationAccountIdAndState(String destinationAccountId, TransferState state, Pageable pageable);
 
     /**
      * Find transfers within a time range
@@ -87,8 +60,8 @@ public interface TransferRepository extends JpaRepository<Transfer, Long>, JpaSp
      */
     @Query("SELECT t FROM Transfer t WHERE t.value BETWEEN :minValue AND :maxValue")
     Page<Transfer> findByValueBetween(
-        @Param("minValue") BigDecimal minValue,
-        @Param("maxValue") BigDecimal maxValue,
+        @Param("minValue") double minValue,
+        @Param("maxValue") double maxValue,
         Pageable pageable
     );
 
@@ -103,16 +76,16 @@ public interface TransferRepository extends JpaRepository<Transfer, Long>, JpaSp
     /**
      * Calculate total outgoing confirmed transfers for an account
      */
-    @Query("SELECT COALESCE(SUM(t.value + t.fee), 0) FROM Transfer t WHERE " +
+    @Query("SELECT COALESCE(SUM(t.value + t.fee), 0.0) FROM Transfer t WHERE " +
            "t.sourceAccountId = :accountId AND t.state = 'CONFIRMED'")
-    BigDecimal calculateTotalOutgoing(@Param("accountId") String accountId);
+    double calculateTotalOutgoing(@Param("accountId") String accountId);
 
     /**
      * Calculate total incoming confirmed transfers for an account
      */
-    @Query("SELECT COALESCE(SUM(t.value), 0) FROM Transfer t WHERE " +
+    @Query("SELECT COALESCE(SUM(t.value), 0.0) FROM Transfer t WHERE " +
            "t.destinationAccountId = :accountId AND t.state = 'CONFIRMED'")
-    BigDecimal calculateTotalIncoming(@Param("accountId") String accountId);
+    double calculateTotalIncoming(@Param("accountId") String accountId);
 
     /**
      * Find transfers by state

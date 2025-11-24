@@ -7,7 +7,6 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 /**
@@ -23,9 +22,9 @@ public class TransferDTO {
     private Long id;
     private String sourceAccountId;
     private String destinationAccountId;
-    private BigDecimal value;
-    private BigDecimal fee;
-    private BigDecimal totalAmount;
+    private double value;
+    private double fee;
+    private double totalAmount;
     private TransferState state;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
