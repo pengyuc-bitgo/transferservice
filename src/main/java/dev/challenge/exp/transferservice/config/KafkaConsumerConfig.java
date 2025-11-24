@@ -1,0 +1,89 @@
+package dev.challenge.exp.transferservice.config;
+
+import dev.challenge.exp.transferservice.kafka.dto.TransferStateUpdateMessage;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.kafka.clients.consumer.ConsumerConfig;
+import org.apache.kafka.common.serialization.StringDeserializer;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.kafka.annotation.EnableKafka;
+import org.springframework.kafka.config.ConcurrentKafkaListenerContainerFactory;
+import org.springframework.kafka.core.ConsumerFactory;
+import org.springframework.kafka.core.DefaultKafkaConsumerFactory;
+import org.springframework.kafka.listener.ContainerProperties;
+import org.springframework.kafka.support.serializer.JsonDeserializer;
+
+import java.util.HashMap;
+import java.util.Map;
+
+/**
+ * Kafka consumer configuration.
+ * Configures Kafka consumer factory and listener container factory for processing messages.
+ */
+@Configuration
+@EnableKafka
+@Slf4j
+public class KafkaConsumerConfig {
+
+    @Value("${spring.kafka.bootstrap-servers}")
+    private String bootstrapServers;
+
+    @Value("${app.kafka.consumer.group-id}")
+    private String groupId;
+
+    /**
+     * Configure Kafka consumer properties
+     */
+    @Bean
+    public Map<String, Object> consumerConfigs() {
+        Map<String, Object> props = new HashMap<>();
+        props.put(ConsumerConfig.BOOTSTRAP_SERVERS_CONFIG, bootstrapServers);
+        props.put(ConsumerConfig.GROUP_ID_CONFIG, groupId);
+        props.put(ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class);
+        props.put(ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG, JsonDeserializer.class);
+        props.put(JsonDeserializer.TRUSTED_PACKAGES, "*");
+        props.put(JsonDeserializer.VALUE_DEFAULT_TYPE, TransferStateUpdateMessage.class.getName());
+        props.put(ConsumerConfig.AUTO_OFFSET_RESET_CONFIG, "earliest");
+        props.put(ConsumerConfig.ENABLE_AUTO_COMMIT_CONFIG, false); // Manual commit for better control
+        props.put(ConsumerConfig.MAX_POLL_RECORDS_CONFIG, 100);
+
+        log.info("Kafka consumer configured with bootstrap servers: {} and group ID: {}", bootstrapServers, groupId);
+
+        return props;
+    }
+
+    /**
+     * Create consumer factory for TransferStateUpdateMessage
+     */
+    @Bean
+    public ConsumerFactory<String, TransferStateUpdateMessage> consumerFactory() {
+        return new DefaultKafkaConsumerFactory<>(
+            consumerConfigs(),
+            new StringDeserializer(),
+            new JsonDeserializer<>(TransferStateUpdateMessage.class, false)
+        );
+    }
+
+    /**
+     * Create Kafka listener container factory with manual acknowledgment
+     */
+    @Bean
+    public ConcurrentKafkaListenerContainerFactory<String, TransferStateUpdateMessage> kafkaListenerContainerFactory() {
+        ConcurrentKafkaListenerContainerFactory<String, TransferStateUpdateMessage> factory =
+            new ConcurrentKafkaListenerContainerFactory<>();
+
+        factory.setConsumerFactory(consumerFactory());
+        factory.getContainerProperties().setAckMode(ContainerProperties.AckMode.MANUAL);
+        factory.setConcurrency(3); // Number of consumer threads
+
+        // Error handling - log and continue
+        factory.setCommonErrorHandler((thrownException, data) -> {
+            log.error("Error in Kafka listener: {}", thrownException.getMessage(), thrownException);
+        });
+
+        log.info("Kafka listener container factory configured with manual acknowledgment and concurrency: 3");
+
+        return factory;
+    }
+}
